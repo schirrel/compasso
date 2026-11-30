@@ -20,8 +20,8 @@ class LessonSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Lesson
-        fields = ["id", "name", "city", "approved", "created_at"]
-        read_only_fields = ["approved", "created_at"]
+        fields = ["id", "title", "category", "price", "studio", "sessions", "created_at"]
+        read_only_fields = ["created_at"]
 
 
 # Partner write serializers
@@ -39,7 +39,7 @@ class LessonManageSerializer(serializers.ModelSerializer):
         fields = ["id", "studio", "instructor", "title", "category", "price", "published"]
 
     def validate_studio(self, studio):
-        if studio.owner_id != self.context["request"].user.id:
+        if str(studio.owner_id) != str(self.context["request"].user.id):
             raise serializers.ValidationError("You do not own this studio.")
         return studio
 
@@ -59,9 +59,8 @@ class LessonSessionManageSerializer(serializers.ModelSerializer):
         fields = ["id", "lesson", "starts_at", "capacity", "cancellation_hours"]
 
     def validate_lesson(self, lesson):
-        request = getattr(self.context, "request")
-        user_id = request.user_id
-        if lesson.studio.owner_id != user.id:
+        request = self.context["request"]
+        if str(lesson.studio.owner_id) != str(request.user.id):
             raise serializers.ValidationError("You do not own this lesson's studio.")
         return lesson
 

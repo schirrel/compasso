@@ -35,6 +35,13 @@ IDENTITY_JWKS_URL = os.environ.get(
 IDENTITY_ISSUER = "compasso-identidade"
 IDENTITY_AUDIENCE = "compasso"
 
+# RabbitMQ / eventos
+RABBITMQ_HOST = os.environ.get("RABBITMQ_HOST", "localhost")
+RABBITMQ_PORT = int(os.environ.get("RABBITMQ_PORT", "5672"))
+RABBITMQ_USER = os.environ.get("RABBITMQ_USER", "guest")
+RABBITMQ_PASSWORD = os.environ.get("RABBITMQ_PASSWORD", "guest")
+EVENTS_EXCHANGE = os.environ.get("EVENTS_EXCHANGE", "eventos")
+
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": [
         "catalogo.authentication.IdentityJWTAuthentication",
@@ -60,6 +67,7 @@ INSTALLED_APPS = [
 ]
 
 MIDDLEWARE = [
+    'catalogo.core.middleware.CorrelationIdMiddleware',
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'corsheaders.middleware.CorsMiddleware', # <-------- this
